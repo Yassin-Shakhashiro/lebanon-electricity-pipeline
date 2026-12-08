@@ -1,0 +1,39 @@
+digraph S {
+  rankdir=TB; nodesep=0.6; ranksep=1.0; bgcolor="white";
+  node [shape=plaintext fontname="Inter" fontsize=10];
+  edge [color="#777777" arrowhead=crow arrowtail=none dir=both arrowsize=0.8];
+  dim_country [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#9dc8f7">
+   <tr><td bgcolor="#257de0"><font color="white"><b>dim_country</b> (5)</font></td></tr>
+   <tr><td align="left"><b>country_key</b> PK</td></tr><tr><td align="left">iso3 (unique)</td></tr>
+   <tr><td align="left">country_name</td></tr><tr><td align="left">name_in_owid</td></tr>
+   <tr><td align="left">name_in_worldbank</td></tr><tr><td align="left">is_focus_country</td></tr></table>>];
+  dim_year [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#9dc8f7">
+   <tr><td bgcolor="#257de0"><font color="white"><b>dim_year</b> (26)</font></td></tr>
+   <tr><td align="left"><b>year_key</b> PK</td></tr><tr><td align="left">year, decade</td></tr>
+   <tr><td align="left">period (BR-5)</td></tr><tr><td align="left">years_since_baseline</td></tr>
+   <tr><td align="left">is_baseline_year</td></tr></table>>];
+  dim_energy_source [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#9dc8f7">
+   <tr><td bgcolor="#257de0"><font color="white"><b>dim_energy_source</b> (9)</font></td></tr>
+   <tr><td align="left"><b>source_key</b> PK</td></tr><tr><td align="left">source_code, source_name</td></tr>
+   <tr><td align="left">category (BR-6)</td></tr><tr><td align="left">is_renewable, is_low_carbon</td></tr></table>>];
+  fact_generation [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#f2c9a8">
+   <tr><td bgcolor="#f47230"><font color="white"><b>fact_generation</b> (1,121)</font></td></tr>
+   <tr><td align="left"><i>grain: 1 source × 1 country × 1 year</i></td></tr>
+   <tr><td align="left"><b>country_key, year_key, source_key</b> PK/FK</td></tr>
+   <tr><td align="left">generation_twh</td></tr><tr><td align="left">share_of_generation_pct (BR-3)</td></tr>
+   <tr><td align="left">generation_per_capita_kwh (BR-1)</td></tr></table>>];
+  fact_country_year [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" color="#f2c9a8">
+   <tr><td bgcolor="#f47230"><font color="white"><b>fact_country_year</b> (128)</font></td></tr>
+   <tr><td align="left"><i>grain: 1 country × 1 year</i></td></tr>
+   <tr><td align="left"><b>country_key, year_key</b> PK/FK</td></tr>
+   <tr><td align="left">total_generation_twh, population, population_source</td></tr>
+   <tr><td align="left">generation_per_capita_kwh (BR-1)</td></tr>
+   <tr><td align="left">change_vs_baseline_pct (BR-2)</td></tr><tr><td align="left">solar_gap_fill_pct (BR-4)</td></tr>
+   <tr><td align="left">electricity_access_pct, gdp_growth_pct</td></tr></table>>];
+  {rank=same; dim_energy_source; dim_country; dim_year;}
+  {rank=same; fact_generation; fact_country_year;}
+  dim_energy_source -> dim_country -> dim_year [style=invis];
+  fact_generation -> fact_country_year [style=invis];
+  dim_country -> fact_generation; dim_year -> fact_generation; dim_energy_source -> fact_generation;
+  dim_country -> fact_country_year; dim_year -> fact_country_year;
+}

@@ -1,0 +1,19 @@
+# secrets
+.env
+# data: rebuilt by the pipeline (raw layer, warehouse)
+data/
+*.duckdb
+*.duckdb.wal
+# logs
+logs/
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

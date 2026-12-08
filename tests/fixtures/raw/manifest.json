@@ -1,0 +1,30 @@
+[
+  {
+    "source": "owid_energy",
+    "type": "file (CSV)",
+    "url": "fixture: subset of owid-energy-data.csv",
+    "extracted_at": "2026-11-14T21:40:00+00:00",
+    "files": [
+      "owid_energy_data.csv"
+    ],
+    "records": 133
+  },
+  {
+    "source": "worldbank_NY.GDP.MKTP.KD.ZG",
+    "url": "https://api.worldbank.org/v2/country/LBN;JOR;EGY;TUR;CYP/indicator/NY.GDP.MKTP.KD.ZG",
+    "extracted_at": "2026-11-14T22:28:48.819421+00:00",
+    "records": 130
+  },
+  {
+    "source": "worldbank_EG.ELC.ACCS.ZS",
+    "url": "https://api.worldbank.org/v2/country/LBN;JOR;EGY;TUR;CYP/indicator/EG.ELC.ACCS.ZS",
+    "extracted_at": "2026-11-14T22:28:52.338333+00:00",
+    "records": 130
+  },
+  {
+    "source": "worldbank_SP.POP.TOTL",
+    "url": "https://api.worldbank.org/v2/country/LBN;JOR;EGY;TUR;CYP/indicator/SP.POP.TOTL",
+    "extracted_at": "2026-11-14T22:29:25.207501+00:00",
+    "records": 130
+  }
+]

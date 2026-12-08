@@ -1,0 +1,37 @@
+digraph G {
+  rankdir=LR; nodesep=0.35; ranksep=0.45; bgcolor="white";
+  node [shape=box style="rounded,filled" fontname="Inter" fontsize=11 color="#bbbbbb" fillcolor="#ffffff" margin="0.15,0.08"];
+  edge [color="#777777" arrowsize=0.7 fontname="Inter" fontsize=9 fontcolor="#555555"];
+
+  subgraph cluster_src { label="Sources"; fontname="Inter Bold"; fontsize=12; style="rounded,filled"; fillcolor="#f4f4f4"; color="#dddddd";
+    owid [label="Our World in Data\nenergy CSV (GitHub)\nfile, 9 MB, CC BY 4.0"];
+    wb [label="World Bank\nIndicators API v2\nJSON, paginated, CC BY 4.0"];
+  }
+  subgraph cluster_raw { label="Raw layer  data/raw/"; fontname="Inter Bold"; fontsize=12; style="rounded,filled"; fillcolor="#fff5ec"; color="#f2c9a8";
+    rawc [label="owid_energy_data.csv\n(untouched bytes)"];
+    rawj [label="worldbank_<indicator>_p<n>.json\n(9 untouched pages)"];
+    man [label="manifest.json\nsource, URL, time,\nrecords, sha256"];
+  }
+  subgraph cluster_stg { label="Staging + data tests"; fontname="Inter Bold"; fontsize=12; style="rounded,filled"; fillcolor="#eef5fd"; color="#b6d5f8";
+    so [label="stg_owid_energy\n23,377 rows"];
+    sw [label="stg_worldbank\n390 rows"];
+    q [label="quarantine\n6,118 rows + reason" fillcolor="#fdecec" color="#ec4647"];
+    j [label="join on (iso3, year)\n128 → 128 rows\n+ business rules BR-0..BR-6"];
+  }
+  subgraph cluster_wh { label="Warehouse  DuckDB"; fontname="Inter Bold"; fontsize=12; style="rounded,filled"; fillcolor="#eaf8f3"; color="#9fdcc8";
+    star [label="Star schema\nfact_generation (1,121)\nfact_country_year (128)\ndim_country · dim_energy_source · dim_year"];
+    ops [label="test_results · run_log"];
+  }
+  dash [label="Dash dashboard\n4 charts, filters,\ndata table" fillcolor="#f4f0ff" color="#b9aaf2"];
+  run [label="python run_pipeline.py\none command · log file\n--skip-extract · --verify-idempotency" shape=note fillcolor="#ffffff"];
+
+  owid -> rawc [label="requests + retries"];
+  wb -> rawj [label="pages, backoff, 429"];
+  rawc -> man [style=dashed arrowhead=none]; rawj -> man [style=dashed arrowhead=none];
+  rawc -> so; rawj -> sw;
+  so -> q [label="no ISO3 (6,112)"]; sw -> q [label="no match (6)"];
+  so -> j; sw -> j [label="pivot"];
+  j -> star [label="1 transaction"]; j -> ops [style=dashed];
+  star -> dash [label="read-only"];
+  run -> so [style=dotted arrowhead=none color="#aaaaaa"];
+}

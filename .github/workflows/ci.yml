@@ -1,0 +1,38 @@
+# Continuous integration (extension): on every push and pull request, run the unit tests
+# and a small end-to-end pipeline run on the committed fixtures, loaded twice to prove
+# that loading is idempotent. The fixtures avoid calling the live APIs from CI.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unit tests (pytest)
+        run: python -m pytest -v
+
+      - name: End-to-end run on fixtures (twice, with the idempotency check)
+        run: |
+          python run_pipeline.py --skip-extract --raw-dir tests/fixtures/raw --db ci.duckdb --log-dir ci-logs
+          python run_pipeline.py --skip-extract --raw-dir tests/fixtures/raw --db ci.duckdb --log-dir ci-logs --verify-idempotency
+
+      - name: Keep the pipeline log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log
+          path: ci-logs/
